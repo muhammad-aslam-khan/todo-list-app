@@ -1,56 +1,47 @@
-// const storeTodo = function (todo) {
-// 	// Stores todo as key value in browser local storage
-// 	const key = todo.id;
-// 	const value = {
-// 		title: todo.title,
-// 		description: todo.description,
-// 		dueDate: todo.dueDate,
-// 		priority: todo.priority,
-// 		project: todo.project,
-// 	};
+/****************************************************************
+ * This module handles the storage of todo in its related project
+ * and also reads the todo form storage and read method need the
+ * project and ID of todo to retrieve form storage. The structure
+ * of the todo stored in the memory is not relevant here as the
+ * methods only need the 'Project', 'todo ID', and 'todo Content'
+ * (no matter in which structural for).
+ *
+ * The structure fo the todo Content section is handled by the
+ * 'obj-transformer.js'. The transformer methods are called
+ * within the storeTodo() and readTodo() methods to convert the
+ * todo in required object structure.
+ *************************************************************/
 
-// 	localStorage.setItem(key, JSON.stringify(value));
-// };
+import { transformForStorage, transformForDisplay } from './obj-transformer.js';
 
+// This function adds and updated the todo
 const storeTodo = function (todo) {
-	// Stores todo as key value in browser local storage
-	const key = todo.project;
-	const todoEntry = {
-		noteId: todo.id,
-		details: {
-			title: todo.title,
-			description: todo.description,
-			dueDate: todo.dueDate,
-			priority: todo.priority,
-		},
-	};
+	// Project name is the key of json object
+	const project = todo.project;
+	const [todoId, newTodoForStorage] = transformForStorage(todo);
 
-	// Individual Todos are stored as ]objects in array. The todos belonging to same project are appended in the same array
-	let todosArray = [];
+	const getProject = localStorage.getItem(todo.project);
+	const todosInProject = getProject !== null ? JSON.parse(getProject) : {}; // If project exists in local storage, the todo is added as object, if not, the new project is added with new todo in localStorage
 
-	const projectExist = localStorage.getItem(todo.project);
+	todosInProject[todoId] = newTodoForStorage;
 
-	if (projectExist) {
-		todosArray = JSON.parse(localStorage.getItem(todo.project));
-		console.log(todosArray);
-		// for (let i = 0; i < todosArray.length; index++) {
-		// 	for (const [key, value] of todosArray[i]) {
-		// 		if (value === todo.id) {
-		// 			// updateTodo();
-		// 			return;
-		// 		}
-		// 	}
-		// }
-	}
-
-	todosArray.push(todoEntry);
-
-	localStorage.setItem(key, JSON.stringify(todosArray));
+	localStorage.setItem(project, JSON.stringify(todosInProject));
 };
 
 const readTodo = function ({ project, todoId }) {
-	const found = JSON.parse(localStorage.getItem(project));
-	console.log(found);
+	const getProject = JSON.parse(localStorage.getItem(project));
+	const todoContent = getProject[todoId];
+
+	return transformForDisplay(project, [todoId, todoContent]);
 };
 
-export { storeTodo, readTodo };
+const deleteTodo = function ({ project, todoId }) {
+	const getProject = JSON.parse(localStorage.getItem(project)); // Get the project object
+	delete getProject[todoId]; // Delete the selected todo
+
+	localStorage.setItem(project, JSON.stringify(getProject)); // return the remaining todos object back to storage
+
+	return 'todo deleted!';
+};
+
+export { storeTodo, readTodo, deleteTodo };
