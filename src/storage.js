@@ -1,47 +1,86 @@
 /****************************************************************
- * This module handles the storage of todo in its related project
- * and also reads the todo form storage and read method need the
- * project and ID of todo to retrieve form storage. The structure
- * of the todo stored in the memory is not relevant here as the
- * methods only need the 'Project', 'todo ID', and 'todo Content'
+ * This module handles the storage of task in its related project
+ * and also reads the task form storage and read method need the
+ * project and ID of task to retrieve form storage. The structure
+ * of the task stored in the memory is not relevant here as the
+ * methods only need the 'Project', 'task ID', and 'task Content'
  * (no matter in which structural for).
  *
- * The structure fo the todo Content section is handled by the
+ * The structure fo the task Content section is handled by the
  * 'obj-transformer.js'. The transformer methods are called
- * within the storeTodo() and readTodo() methods to convert the
- * todo in required object structure.
+ * within the storeTask() and readTask() methods to convert the
+ * task in required object structure.
  *************************************************************/
 
 import { transformForStorage, transformForDisplay } from './obj-transformer.js';
 
-// This function adds and updated the todo
-const storeTodo = function (todo) {
+// This function adds and updated the task
+const storeTask = function (task) {
 	// Project name is the key of json object
-	const project = todo.project;
-	const [todoId, newTodoForStorage] = transformForStorage(todo);
+	const project = task.project;
+	const [taskId, newTaskForStorage] = transformForStorage(task);
 
-	const getProject = localStorage.getItem(todo.project);
-	const todosInProject = getProject !== null ? JSON.parse(getProject) : {}; // If project exists in local storage, the todo is added as object, if not, the new project is added with new todo in localStorage
+	const getProject = localStorage.getItem(task.project);
+	const tasksInProject = getProject !== null ? JSON.parse(getProject) : {}; // If project exists in local storage, the task is added as object, if not, the new project is added with new task in localStorage
 
-	todosInProject[todoId] = newTodoForStorage;
+	tasksInProject[taskId] = newTaskForStorage;
 
-	localStorage.setItem(project, JSON.stringify(todosInProject));
+	localStorage.setItem(project, JSON.stringify(tasksInProject));
 };
 
-const readTodo = function ({ project, todoId }) {
+const readTask = function ({ project, taskId }) {
 	const getProject = JSON.parse(localStorage.getItem(project));
-	const todoContent = getProject[todoId];
+	const taskContent = getProject[taskId];
 
-	return transformForDisplay(project, [todoId, todoContent]);
+	return transformForDisplay(project, [taskId, taskContent]);
 };
 
-const deleteTodo = function ({ project, todoId }) {
+const deleteTask = function ({ project, taskId }) {
 	const getProject = JSON.parse(localStorage.getItem(project)); // Get the project object
-	delete getProject[todoId]; // Delete the selected todo
+	delete getProject[taskId]; // Delete the selected task
 
-	localStorage.setItem(project, JSON.stringify(getProject)); // return the remaining todos object back to storage
+	localStorage.setItem(project, JSON.stringify(getProject)); // return the remaining tasks object back to storage
 
-	return 'todo deleted!';
+	return 'task deleted!';
 };
 
-export { storeTodo, readTodo, deleteTodo };
+const editProjectName = function (oldName, newName) {
+	if (oldName === newName) return;
+
+	const getProject = localStorage.getItem(oldName);
+
+	if (getProject === null) {
+		console.log(`Project '${oldName}' do not exists`);
+		return;
+	} else {
+		localStorage.setItem(newName, getProject);
+		localStorage.removeItem(oldName);
+		return 'updated';
+	}
+};
+
+const createProject = function (project) {
+	localStorage.setItem(project, JSON.stringify({}));
+};
+
+const deleteProject = function (project) {
+	localStorage.removeItem(project);
+};
+
+const getProjects = function () {
+	const storedProjects = {};
+	for (const [key, value] of Object.entries(localStorage)) {
+		storedProjects[key] = JSON.parse(value);
+	}
+	return storedProjects;
+};
+
+export {
+	storeTask,
+	readTask,
+	deleteTask,
+	createProject,
+	editProjectName,
+	deleteProject,
+	getProjects,
+};

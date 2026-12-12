@@ -1,6 +1,4 @@
-import './styles.css';
-
-const createTodo = function ({
+const createTask = function ({
 	id,
 	title,
 	description = '',
@@ -19,4 +17,4 @@ const createTodo = function ({
 	};
 };
 
-export { createTodo };
+export { createTask };

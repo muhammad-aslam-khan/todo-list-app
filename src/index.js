@@ -1,36 +1,41 @@
-import { createTodo } from './todo.js';
-import { storeTodo, readTodo, deleteTodo } from './storage.js'; // CRUD operations for todos and projects
+import './styles.css';
+import './projects-list.js';
+import './tasks-list.js';
 
-const myTodo1 = createTodo({
+import { createTask } from './task.js';
+import { storeTask, readTask, deleteTask } from './storage.js'; // CRUD operations for tasks and projects
+import { parseJSONWithOptions } from 'date-fns/fp';
+
+const myTask1 = createTask({
 	id: '12345',
 	description: 'new note',
 	title: 'testing again',
 });
 
-const myTodo2 = createTodo({ id: '12', title: 'another todo' });
+const myTask2 = createTask({ id: '12', title: 'another task' });
 
-const myTodo3 = createTodo({
+const myTask3 = createTask({
 	id: '13',
-	title: 'another todo',
+	title: 'another task',
 	project: 'class',
 });
 
-storeTodo(myTodo1);
-storeTodo(myTodo2);
-storeTodo(myTodo3);
+storeTask(myTask1);
+storeTask(myTask2);
+storeTask(myTask3);
 
-// myTodo3.title = 'changed todo';
+// myTask3.title = 'changed task';
 
-storeTodo(myTodo3);
+storeTask(myTask3);
 
-const myTodo4 = createTodo({
+const myTask4 = createTask({
 	id: '14',
-	title: 'another new todo',
+	title: 'another new task',
 	project: 'class',
 });
 
-storeTodo(myTodo4);
+storeTask(myTask4);
 
-console.log(deleteTodo({ project: 'Default', todoId: '12' }));
+// console.log(deleteTask({ project: 'Default', taskId: '12' }));
 
 // localStorage.clear();

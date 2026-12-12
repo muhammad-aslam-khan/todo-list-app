@@ -1,40 +1,40 @@
 /********************************************************
- * This module handles the transformation of todo object,
+ * This module handles the transformation of task object,
  * for getting from DOM dn saving in local storage and
  * getting from local storage and displaying on the DOM.
  *
  * The advantage is that we can change te structure of the
- * todo in future without worrying, how the new structure
+ * task in future without worrying, how the new structure
  * will be stored in local storage, because we we have
  * fixed only two things for storage module.
- * 1- Each todo will belong to a project and,
- * 2- Each todo will have a unique ID.
+ * 1- Each task will belong to a project and,
+ * 2- Each task will have a unique ID.
  *
  * Our structure for local storage will be the same, no
  * matter how many properties or nested properties our
- * todo will have in future.
+ * task will have in future.
  ******************************************************/
 
-const transformForStorage = function (todo) {
+const transformForStorage = function (task) {
 	return [
-		todo.id,
+		task.id,
 		{
-			title: todo.title,
-			description: todo.description,
-			dueDate: todo.dueDate,
-			priority: todo.priority,
+			title: task.title,
+			description: task.description,
+			dueDate: task.dueDate,
+			priority: task.priority,
 		},
 	];
 };
 
-const transformForDisplay = function (project, todo) {
-	const [todoID, todoContent] = todo;
+const transformForDisplay = function (project, task) {
+	const [taskID, taskContent] = task;
 	return {
-		id: todoID,
-		title: todoContent.title,
-		description: todoContent.description,
-		dueDate: todoContent.dueDate,
-		priority: todoContent.priority,
+		id: taskID,
+		title: taskContent.title,
+		description: taskContent.description,
+		dueDate: taskContent.dueDate,
+		priority: taskContent.priority,
 		project: project,
 	};
 };

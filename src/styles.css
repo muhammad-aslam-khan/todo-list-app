@@ -1,0 +1,94 @@
+th,
+td {
+	border: 1px solid;
+}
+
+:root {
+	--projects-width: 200px;
+	--projects-bg: #eff0f1;
+	--project-btns-color: #a9aaab;
+	--body-text-color: #303336;
+	--color-0: #2196f3;
+	--color-1: #ffffff;
+
+	--color-3: #000000;
+	--color-4: #7fb69a;
+	--color-5: #469ffc;
+	--color-6: #3a6bc9;
+	--color-7: #f97597;
+	--color-8: #b9ca83;
+	--color-9: #fdd314;
+}
+
+body {
+	margin: 0;
+	display: grid;
+	grid: 1fr / var(--projects-width) 1fr;
+
+	color: var(--body-text-color);
+}
+
+/* Projects List Side Styling */
+#projects-list {
+	position: fixed;
+	z-index: 2;
+	height: 100vh;
+	width: var(--projects-width);
+	background-color: var(--projects-bg);
+	padding: 10px;
+}
+
+#app-info {
+	display: flex;
+	gap: 10px;
+	margin-top: 20px;
+}
+#app-info > svg {
+	height: 2rem;
+}
+#app-info > h2 {
+	margin: 0;
+	color: var(--body-text-color);
+}
+.project {
+	display: flex;
+	justify-content: space-between;
+	margin: 5px 0;
+}
+.project > .buttons {
+	display: flex;
+}
+.project-edit-btn,
+.project-delete-btn,
+.project-rename-btn,
+#add-new-project-btn {
+	color: var(--project-btns-color);
+	width: 1.2rem;
+	padding: 0;
+
+	outline: none;
+	border: none;
+
+	display: flex;
+}
+
+#add-new-project {
+	display: flex;
+	gap: 5px;
+}
+
+#add-new-project > input {
+	width: 90%;
+	border: 0.3px solid var(--project-btns-color);
+	padding: 3px;
+}
+
+#tasks-list {
+	position: relative;
+	left: calc(var(--projects-width) + 20px);
+}
+
+.hidden {
+	visibility: hidden;
+	display: none;
+}
