@@ -72,6 +72,18 @@ body {
 	display: flex;
 }
 
+td > button {
+	color: var(--project-btns-color);
+	width: 1.2rem;
+	padding: 0;
+
+	outline: none;
+	border: none;
+
+	display: flex;
+	background-color: white;
+}
+
 #add-new-project {
 	display: flex;
 	gap: 5px;

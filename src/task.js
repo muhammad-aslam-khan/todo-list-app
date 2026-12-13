@@ -2,7 +2,10 @@ const createTask = function ({
 	id,
 	title,
 	description = '',
-	dueDate = new Date().toDateString(),
+	dueDate = {
+		ISOdate: new Date().toLocaleDateString('en-CA'),
+		dateString: new Date().toDateString(),
+	},
 	priority = 'Medium',
 	project = 'Default',
 }) {

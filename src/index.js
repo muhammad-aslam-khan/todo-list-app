@@ -1,10 +1,8 @@
 import './styles.css';
-import './projects-list.js';
-import './tasks-list.js';
+import displayProjects from './projects-list.js';
 
 import { createTask } from './task.js';
 import { storeTask, readTask, deleteTask } from './storage.js'; // CRUD operations for tasks and projects
-import { parseJSONWithOptions } from 'date-fns/fp';
 
 const myTask1 = createTask({
 	id: '12345',
@@ -39,3 +37,4 @@ storeTask(myTask4);
 // console.log(deleteTask({ project: 'Default', taskId: '12' }));
 
 // localStorage.clear();
+displayProjects();

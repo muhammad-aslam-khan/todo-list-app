@@ -1,22 +1,11 @@
-import { makeElement } from './helper-methods.js';
-import { getProjects } from './storage.js';
+import { btnsSVGs, makeElement } from './helper-methods.js';
+import { storeTask } from './storage.js';
 
-// Get projects and tasks form memory and append them in Task-list div
-const displayTasks = function () {
-	const storedProjects = getProjects();
-	const tasksListDiv = document.querySelector('#tasks-list');
+// Make a div for each project
+const makeDivForProjectTasks = (project, tasks) => {
+	const parentDiv = makeElement({ element: 'div', id: project });
 
-	Object.entries(storedProjects).forEach(([project, tasks]) => {
-		tasksListDiv.append(makeProjectDiv(project, tasks));
-	});
-};
-
-// Make table row
-const makeProjectDiv = function (project, tasks) {
-	const parentDiv = makeElement('div');
-	parentDiv.id = project;
-
-	const heading = makeElement('h2', [], project);
+	const heading = makeElement({ element: 'h2', text: project });
 
 	const projectTable = makeProjectTable(project, tasks);
 
@@ -26,7 +15,7 @@ const makeProjectDiv = function (project, tasks) {
 
 // Make table per project
 const makeProjectTable = function (project, tasks) {
-	const projectTable = makeElement('table');
+	const projectTable = makeElement({ element: 'table' });
 	projectTable.setAttribute('name', project);
 
 	const colgroup = makeColgroup();
@@ -38,7 +27,7 @@ const makeProjectTable = function (project, tasks) {
 };
 
 const makeColgroup = function () {
-	const colgroup = makeElement('colgroup');
+	const colgroup = makeElement({ element: 'colgroup' });
 	colgroup.innerHTML = `<col id="task-status-col" span="1">
                         <col id="task-title-col" span="1">
                         <col id="task-desc-col" span="1">
@@ -49,7 +38,7 @@ const makeColgroup = function () {
 };
 
 const makeTableHeader = function () {
-	const tableHeader = makeElement('thead');
+	const tableHeader = makeElement({ element: 'thead' });
 	tableHeader.innerHTML = `<tr>
                                     <th>Status</th>
                                     <th>Title</th>
@@ -64,7 +53,7 @@ const makeTableHeader = function () {
 
 // Append tasks in each project table
 const makeTableBody = function (tasks) {
-	const tableBody = makeElement('tbody');
+	const tableBody = makeElement({ element: 'tbody' });
 
 	Object.entries(tasks).forEach(([id, task]) => {
 		tableBody.append(makeTaskRow(id, task));
@@ -77,60 +66,189 @@ const makeTableBody = function (tasks) {
 };
 
 const makeTaskRow = function (id, task) {
-	const row = makeElement('tr');
-	row.id = id;
+	const row = makeElement({ element: 'tr', dataset: ['taskId', id] });
 
-	const taskEntries = Object.values(task);
+	const taskEntries = Object.entries(task);
 
 	const statusCell = makeStatusCell(id);
 	row.append(statusCell);
 
-	taskEntries.forEach((entry) => {
-		const cell = makeElement('td');
-		cell.textContent = entry;
+	taskEntries.forEach(([key, entry]) => {
+		const cell = makeElement({ element: 'td' });
 
+		const divText = key === 'dueDate' ? entry.dateString : entry;
+		const textDiv = makeElement({ element: 'div', text: divText });
+		cell.append(textDiv);
+
+		if (key === 'dueDate') {
+			const dateInput = makeElement({
+				element: 'input',
+				type: 'date',
+				classes: ['hidden', 'input'],
+				value: entry.ISOdate,
+			});
+			cell.append(dateInput);
+
+			textDiv.classList.add('dueDate');
+		} else if (key === 'priority') {
+			const dropBox = makeElement({
+				element: 'select',
+				classes: ['hidden', 'input'],
+			});
+
+			for (const option of ['Low', 'Medium', 'High']) {
+				const optionElement = makeElement({
+					element: 'option',
+					text: option,
+					value: option,
+				});
+				optionElement.selected = option === cell.textContent; // Selects the currently set priority
+
+				dropBox.append(optionElement);
+			}
+			cell.append(dropBox);
+		} else {
+			const editInputBox = makeElement({
+				element: 'input',
+				type: 'text',
+				classes: ['hidden', 'input'],
+				value: cell.textContent,
+			});
+
+			cell.append(editInputBox);
+		}
 		row.append(cell);
 	});
 
-	row.append(makeEditDelBtns(id));
+	row.append(makeBtns(id));
 
 	return row;
 };
 
 const makeStatusCell = function (id) {
-	const statusCell = makeElement('td');
-	const statusCheckBox = makeElement('input');
-	statusCheckBox.type = 'checkbox';
-	statusCheckBox.dataset.taskId = id;
+	const statusCell = makeElement({ element: 'td' });
+	const statusCheckBox = makeElement({
+		element: 'input',
+		type: 'checkbox',
+		dataset: ['taskId', id],
+	});
 
 	statusCell.append(statusCheckBox);
 	return statusCell;
 };
 
-const makeEditDelBtns = function (id) {
-	const cell = makeElement('td');
-	const editBtn = makeElement('button', [], 'Edit');
-	editBtn.dataset.taskId = id;
-	const delBtn = makeElement('button', [], 'X');
-	delBtn.dataset.taskId = id;
+const makeBtns = function (id) {
+	const cell = makeElement({ element: 'td' });
+
+	const editBtn = makeElement({
+		element: 'button',
+		dataset: ['taskId', id],
+		htmlContent: btnsSVGs.editBtn,
+	});
+
+	const saveBtn = makeElement({
+		element: 'button',
+		classes: ['hidden'],
+		dataset: ['taskId', id],
+		htmlContent: btnsSVGs.saveBtn,
+	});
+
+	const delBtn = makeElement({
+		element: 'button',
+		classes: ['hidden'],
+		dataset: ['taskId', id],
+		htmlContent: btnsSVGs.delBtn,
+	});
 
 	// Attach eventListeners with btns
+	editBtn.addEventListener('click', (e) => {
+		const currentRow = e.currentTarget.closest('tr');
 
-	cell.append(editBtn, delBtn);
+		toggleHiddenClass('btns', currentRow);
+		toggleHiddenClass('inputBoxes', currentRow); // Show inputBoxes
+
+		// Remove text from divs in <td>s
+		const textDivs = currentRow.querySelectorAll('div');
+		textDivs.forEach((div) => (div.textContent = ''));
+	});
+
+	saveBtn.addEventListener('click', (e) => {
+		const currentRow = e.currentTarget.closest('tr');
+		const projectName = e.currentTarget.closest('table').getAttribute('name');
+		console.log(projectName);
+		const taskId = currentRow.dataset.taskId;
+
+		toggleHiddenClass('btns', currentRow);
+		toggleHiddenClass('inputBoxes', currentRow); // Show inputBoxes
+
+		// Get updated values from editBoxes
+		const inputBoxes = currentRow.querySelectorAll('.input');
+		const inputBoxesValues = [];
+		inputBoxes.forEach((inputBox) => inputBoxesValues.push(inputBox.value));
+
+		const [title, description, dueDate, priority] = inputBoxesValues; // Array destructuring
+		const taskContents = {
+			title,
+			description,
+			['dueDate']: {
+				['ISOdate']: dueDate,
+				['dateString']: new Date(dueDate).toDateString(),
+			},
+			priority,
+		}; // Object destructuring
+
+		// Show updated values to the page
+		const textDivs = currentRow.querySelectorAll('div');
+		for (let i = 0; i < inputBoxesValues.length; i++) {
+			if (textDivs[i].classList.contains('dueDate')) {
+				textDivs[i].textContent = new Date(dueDate).toDateString();
+			} else textDivs[i].textContent = inputBoxesValues[i];
+		}
+
+		// Save the updated task in storage
+		taskContents.id = taskId;
+		taskContents.project = projectName;
+
+		storeTask(taskContents);
+	});
+
+	const toggleHiddenClass = function (type, parentElement) {
+		if (type === 'inputBoxes') {
+			const inputBoxes = parentElement.querySelectorAll('input');
+			inputBoxes.forEach((inputBox) => {
+				if (inputBox.type !== 'checkbox') inputBox.classList.toggle('hidden');
+			});
+			parentElement.querySelector('select').classList.toggle('hidden');
+		} else if (type === 'btns') {
+			const btns = parentElement.querySelectorAll('button');
+			btns.forEach((btn) => btn.classList.toggle('hidden'));
+		}
+	};
+
+	cell.append(editBtn, saveBtn, delBtn);
+
 	return cell;
 };
 
 const makeNewEntryRow = function () {
-	const newEntryRow = makeElement('tr', ['new-task']);
+	const newEntryRow = makeElement({ element: 'tr', classes: ['new-task'] });
 	newEntryRow.innerHTML = `
     <td></td>
     <td><input type="text" name="task-title"></td>
     <td><input type="text" name="task-descr"></td>
     <td><input type="date" name="task-dueDate"></td>
-    <td><input type="text" name="task-priority"></td>`;
+    <td><select>
+			<option value="Low">Low</option>
+			<option value="Medium">Medium</option>
+			<option value="High">High</option>
+		</select>
+	</td>`;
 
-	const addBtnCell = makeElement('td');
-	const addBtn = makeElement('button', [], 'Add');
+	const addBtnCell = makeElement({ element: 'td' });
+	const addBtn = makeElement({
+		element: 'button',
+		htmlContent: btnsSVGs.addBtn,
+	});
 
 	// Attach eventListener with add btn
 
@@ -141,5 +259,7 @@ const makeNewEntryRow = function () {
 	return newEntryRow;
 };
 
-// Display tasks
-displayTasks();
+export default makeDivForProjectTasks;
+
+// const myArr = ['another task', '', '2026-12-13', 'Medium'];
+// [title, desc, dueDate, priority] = myArr;
