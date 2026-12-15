@@ -1,5 +1,5 @@
 import { btnsSVGs, makeElement } from './helper-methods.js';
-import { storeTask } from './storage.js';
+import { storeTask, deleteTask } from './storage.js';
 
 // Make a div for each project
 const makeDivForProjectTasks = (project, tasks) => {
@@ -20,7 +20,7 @@ const makeProjectTable = function (project, tasks) {
 
 	const colgroup = makeColgroup();
 	const tableHeader = makeTableHeader();
-	const tableBody = makeTableBody(tasks);
+	const tableBody = makeTableBody(project, tasks);
 
 	projectTable.append(colgroup, tableHeader, tableBody);
 	return projectTable;
@@ -52,14 +52,14 @@ const makeTableHeader = function () {
 };
 
 // Append tasks in each project table
-const makeTableBody = function (tasks) {
+const makeTableBody = function (project, tasks) {
 	const tableBody = makeElement({ element: 'tbody' });
 
 	Object.entries(tasks).forEach(([id, task]) => {
 		tableBody.append(makeTaskRow(id, task));
 	});
 
-	const newTaskRow = makeNewEntryRow();
+	const newTaskRow = makeNewEntryRow(project);
 
 	tableBody.append(newTaskRow);
 	return tableBody;
@@ -175,7 +175,6 @@ const makeBtns = function (id) {
 	saveBtn.addEventListener('click', (e) => {
 		const currentRow = e.currentTarget.closest('tr');
 		const projectName = e.currentTarget.closest('table').getAttribute('name');
-		console.log(projectName);
 		const taskId = currentRow.dataset.taskId;
 
 		toggleHiddenClass('btns', currentRow);
@@ -186,18 +185,13 @@ const makeBtns = function (id) {
 		const inputBoxesValues = [];
 		inputBoxes.forEach((inputBox) => inputBoxesValues.push(inputBox.value));
 
-		const [title, description, dueDate, priority] = inputBoxesValues; // Array destructuring
-		const taskContents = {
-			title,
-			description,
-			['dueDate']: {
-				['ISOdate']: dueDate,
-				['dateString']: new Date(dueDate).toDateString(),
-			},
-			priority,
-		}; // Object destructuring
+		const { taskObjForStorage, dueDate } = getTaskObjectsAndDate(
+			inputBoxesValues,
+			taskId,
+			projectName,
+		); // Object destructuring
 
-		// Show updated values to the page
+		// Show updated values on the page
 		const textDivs = currentRow.querySelectorAll('div');
 		for (let i = 0; i < inputBoxesValues.length; i++) {
 			if (textDivs[i].classList.contains('dueDate')) {
@@ -206,10 +200,17 @@ const makeBtns = function (id) {
 		}
 
 		// Save the updated task in storage
-		taskContents.id = taskId;
-		taskContents.project = projectName;
+		storeTask(taskObjForStorage);
+	});
 
-		storeTask(taskContents);
+	delBtn.addEventListener('click', (e) => {
+		const currentRow = e.currentTarget.closest('tr');
+		const projectName = e.currentTarget.closest('table').getAttribute('name');
+		const taskId = currentRow.dataset.taskId;
+
+		deleteTask({ project: projectName, taskId: taskId });
+
+		currentRow.remove();
 	});
 
 	const toggleHiddenClass = function (type, parentElement) {
@@ -230,36 +231,76 @@ const makeBtns = function (id) {
 	return cell;
 };
 
-const makeNewEntryRow = function () {
+const getTaskObjectsAndDate = function (dataArray, taskId, projectName) {
+	const [title, description, dueDate, priority] = dataArray; // Array destructuring
+	const taskObjForDisplay = {
+		title,
+		description,
+		['dueDate']: {
+			['ISOdate']: dueDate,
+			['dateString']: new Date(dueDate).toDateString(),
+		},
+		priority,
+	}; // Object destructuring
+
+	// Add remaining data of task
+	const taskObjForStorage = {
+		...taskObjForDisplay,
+		id: taskId,
+		project: projectName,
+	};
+
+	return { taskObjForDisplay, taskObjForStorage, dueDate };
+};
+
+const makeNewEntryRow = function (project) {
 	const newEntryRow = makeElement({ element: 'tr', classes: ['new-task'] });
 	newEntryRow.innerHTML = `
-    <td></td>
-    <td><input type="text" name="task-title"></td>
-    <td><input type="text" name="task-descr"></td>
-    <td><input type="date" name="task-dueDate"></td>
-    <td><select>
+    <td><form id=${'form-' + project} action=""></form></td>
+    <td><input type="text" class="input" name="task-title" form=${'form-' + project} required></td>
+    <td><input type="text" class="input" name="task-description" form=${'form-' + project}></td>
+    <td><input type="date" class="input" name="task-dueDate" form=${'form-' + project}></td>
+    <td><select name="priority" class="input" form=${'form-' + project}>
 			<option value="Low">Low</option>
 			<option value="Medium">Medium</option>
 			<option value="High">High</option>
 		</select>
-	</td>`;
+	</td>
+	<td><button type="submit" form=${'form-' + project}>${btnsSVGs.addBtn}</button></td>
+	`;
+	newEntryRow.querySelector('input[type="date').value =
+		new Date().toLocaleDateString('en-CA');
 
-	const addBtnCell = makeElement({ element: 'td' });
-	const addBtn = makeElement({
-		element: 'button',
-		htmlContent: btnsSVGs.addBtn,
+	// Attach eventListener to the form element
+	const form = newEntryRow.querySelector('form');
+	form.addEventListener('submit', (e) => {
+		e.preventDefault();
+
+		const newTaskID = crypto.randomUUID();
+
+		const currentRow = e.currentTarget.closest('tr');
+		const newInputs = currentRow.querySelectorAll('.input');
+		const newInputValues = [];
+		newInputs.forEach((input) => newInputValues.push(input.value));
+
+		const { taskObjForDisplay, taskObjForStorage } = getTaskObjectsAndDate(
+			newInputValues,
+			newTaskID,
+			project,
+		); // Object destructuring
+
+		// Display new task on page
+		const newTaskRow = makeTaskRow(newTaskID, taskObjForDisplay);
+		currentRow.before(newTaskRow);
+
+		// Store new task in memory
+		storeTask(taskObjForStorage);
+
+		// Reset the form fields
+		const inputFields = newEntryRow.querySelectorAll('input[type="text"]');
+		inputFields.forEach((input) => (input.value = ''));
 	});
-
-	// Attach eventListener with add btn
-
-	addBtnCell.append(addBtn);
-
-	newEntryRow.append(addBtnCell);
-
 	return newEntryRow;
 };
 
 export default makeDivForProjectTasks;
-
-// const myArr = ['another task', '', '2026-12-13', 'Medium'];
-// [title, desc, dueDate, priority] = myArr;

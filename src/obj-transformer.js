@@ -15,7 +15,7 @@
  * task will have in future.
  ******************************************************/
 
-const transformForStorage = function (task) {
+const transformForStorageAndDisplay = function (task) {
 	return [
 		task.id,
 		{
@@ -27,7 +27,7 @@ const transformForStorage = function (task) {
 	];
 };
 
-const transformForDisplay = function (project, task) {
+const transformForConsole = function (project, task) {
 	const [taskID, taskContent] = task;
 	return {
 		id: taskID,
@@ -39,4 +39,4 @@ const transformForDisplay = function (project, task) {
 	};
 };
 
-export { transformForStorage, transformForDisplay };
+export { transformForStorageAndDisplay, transformForConsole };

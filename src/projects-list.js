@@ -7,6 +7,8 @@ import {
 import { makeElement, btnsSVGs } from './helper-methods.js';
 import makeDivForProjectTasks from './tasks-list.js';
 
+const tasksListDiv = document.querySelector('#tasks-list');
+
 const displayProjects = function () {
 	const storedProjects = getProjects();
 
@@ -16,7 +18,6 @@ const displayProjects = function () {
 	});
 
 	// Setup for making tasks-list side of webpage
-	const tasksListDiv = document.querySelector('#tasks-list');
 	Object.entries(storedProjects).forEach(([project, tasks]) => {
 		tasksListDiv.append(makeDivForProjectTasks(project, tasks));
 	});
@@ -131,8 +132,8 @@ const makeProjectDiv = function (projectName) {
 const checkProjectExists = function (newProjectName) {
 	let projectAlreadyExists = false;
 
-	const storedProjects = getProjectsNames();
-	storedProjects.forEach((project) => {
+	const storedProjectsNames = Object.keys(getProjects());
+	storedProjectsNames.forEach((project) => {
 		if (project === newProjectName) {
 			alert('Same project already exists');
 			projectAlreadyExists = true;
@@ -153,6 +154,12 @@ addNewProjectBtn.addEventListener('click', () => {
 		displayProject(newProjectName);
 
 		newProjectInput.value = '';
+
+		makeDivForProjectTasks(newProjectName, {});
+
+		tasksListDiv.append(makeDivForProjectTasks(newProjectName, {}));
+
+		console.log('here');
 	}
 });
 

@@ -12,13 +12,16 @@
  * task in required object structure.
  *************************************************************/
 
-import { transformForStorage, transformForDisplay } from './obj-transformer.js';
+import {
+	transformForStorageAndDisplay,
+	transformForConsole,
+} from './obj-transformer.js';
 
 // This function adds and updated the task
 const storeTask = function (task) {
 	// Project name is the key of json object
 	const project = task.project;
-	const [taskId, newTaskForStorage] = transformForStorage(task);
+	const [taskId, newTaskForStorage] = transformForStorageAndDisplay(task);
 
 	const getProject = localStorage.getItem(task.project);
 	const tasksInProject = getProject !== null ? JSON.parse(getProject) : {}; // If project exists in local storage, the task is added as object, if not, the new project is added with new task in localStorage
@@ -32,7 +35,7 @@ const readTask = function ({ project, taskId }) {
 	const getProject = JSON.parse(localStorage.getItem(project));
 	const taskContent = getProject[taskId];
 
-	return transformForDisplay(project, [taskId, taskContent]);
+	return transformForConsole(project, [taskId, taskContent]);
 };
 
 const deleteTask = function ({ project, taskId }) {
@@ -77,7 +80,7 @@ const getProjects = function () {
 
 export {
 	storeTask,
-	readTask,
+	readTask, // Only being used in index
 	deleteTask,
 	createProject,
 	editProjectName,
