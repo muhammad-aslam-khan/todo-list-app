@@ -29,6 +29,12 @@ const makeElement = function ({
 	return newElement;
 };
 
+const toggleClass = function (array, cls) {
+	array.forEach((element) => {
+		element.classList.toggle(cls);
+	});
+};
+
 const btnsSVGs = {
 	addBtn: `<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -70,4 +76,4 @@ const btnsSVGs = {
 			</svg>`,
 };
 
-export { makeElement, btnsSVGs };
+export { makeElement, toggleClass, btnsSVGs };

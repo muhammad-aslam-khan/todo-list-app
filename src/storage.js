@@ -73,7 +73,7 @@ const deleteProject = function (project) {
 const getProjects = function () {
 	const storedProjects = {};
 	for (const [key, value] of Object.entries(localStorage)) {
-		storedProjects[key] = JSON.parse(value);
+		if (key !== 'appInitialized') storedProjects[key] = JSON.parse(value);
 	}
 	return storedProjects;
 };

@@ -4,21 +4,19 @@ import {
 	deleteProject,
 	getProjects,
 } from './storage.js';
-import { makeElement, btnsSVGs } from './helper-methods.js';
+import { makeElement, toggleClass, btnsSVGs } from './helper-methods.js';
 import makeDivForProjectTasks from './tasks-list.js';
 
 const tasksListDiv = document.querySelector('#tasks-list');
 
-const displayProjects = function () {
-	const storedProjects = getProjects();
-
+const displayProjects = function (projects) {
 	// Setup for making projects-list side of webpage
-	Object.keys(storedProjects).forEach((project) => {
+	Object.keys(projects).forEach((project) => {
 		displayProject(project);
 	});
 
 	// Setup for making tasks-list side of webpage
-	Object.entries(storedProjects).forEach(([project, tasks]) => {
+	Object.entries(projects).forEach(([project, tasks]) => {
 		tasksListDiv.append(makeDivForProjectTasks(project, tasks));
 	});
 };
@@ -66,11 +64,7 @@ const makeProjectDiv = function (projectName) {
 		htmlContent: btnsSVGs.delBtn,
 	});
 
-	buttonsDiv.append(editBtn, saveBtn, delBtn);
-
-	parentDiv.append(editProjectInputBox, projectNameDiv, buttonsDiv);
-
-	// event listeners after appending the html elements on DOM
+	// event listeners
 	parentDiv.addEventListener('mouseenter', () => {
 		if (saveBtn.classList.contains('hidden')) {
 			editBtn.classList.remove('hidden');
@@ -82,14 +76,12 @@ const makeProjectDiv = function (projectName) {
 	);
 
 	editBtn.addEventListener('click', () => {
-		delBtn.classList.remove('hidden');
-		saveBtn.classList.remove('hidden');
-
-		projectNameDiv.classList.add('hidden');
-
-		editProjectInputBox.classList.remove('hidden');
 		editProjectInputBox.value = projectNameDiv.textContent;
-		editBtn.classList.add('hidden');
+
+		toggleClass(
+			[projectNameDiv, editProjectInputBox, editBtn, delBtn, saveBtn],
+			'hidden',
+		);
 	});
 
 	saveBtn.addEventListener('click', () => {
@@ -103,28 +95,36 @@ const makeProjectDiv = function (projectName) {
 			}
 		}
 
-		projectNameDiv.classList.remove('hidden');
-
-		editProjectInputBox.classList.add('hidden');
-		saveBtn.classList.add('hidden');
-		delBtn.classList.add('hidden');
+		toggleClass(
+			[projectNameDiv, editProjectInputBox, saveBtn, delBtn],
+			'hidden',
+		);
 	});
 
 	delBtn.addEventListener('click', () => {
 		const projectName = projectNameDiv.textContent;
 
 		const confirmDelete = confirm(`Do you want to delete ${projectName}`);
-		if (confirmDelete) {
-			deleteProject(projectName);
-			parentDiv.remove();
-		} else {
-			projectNameDiv.classList.remove('hidden');
 
-			editProjectInputBox.classList.add('hidden');
-			saveBtn.classList.add('hidden');
-			delBtn.classList.add('hidden');
+		if (confirmDelete) {
+			// Remove from page
+			const tasksTable = document.querySelector(`#${projectName}`);
+			parentDiv.remove();
+			tasksTable.remove();
+
+			// Remove from memory
+			deleteProject(projectName);
+		} else {
+			toggleClass(
+				[projectNameDiv, editProjectInputBox, saveBtn, delBtn],
+				'hidden',
+			);
 		}
 	});
+
+	buttonsDiv.append(editBtn, saveBtn, delBtn);
+
+	parentDiv.append(editProjectInputBox, projectNameDiv, buttonsDiv);
 
 	return parentDiv;
 };

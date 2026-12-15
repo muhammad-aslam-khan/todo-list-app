@@ -1,40 +1,52 @@
 import './styles.css';
 import displayProjects from './projects-list.js';
+import { getProjects } from './storage.js';
 
-import { createTask } from './task.js';
-import { storeTask, readTask, deleteTask } from './storage.js'; // CRUD operations for tasks and projects
+const launchApp = function () {
+	const appInitialized =
+		JSON.parse(localStorage.getItem('appInitialized')) === true;
 
-const myTask1 = createTask({
-	id: '12345',
-	description: 'new note',
-	title: 'testing again',
-});
+	if (!appInitialized) {
+		localStorage.setItem('appInitialized', JSON.stringify(true));
 
-const myTask2 = createTask({ id: '12', title: 'another task' });
+		const getDueDate = (days) => {
+			const date = new Date();
+			date.setDate(date.getDate() + days);
 
-const myTask3 = createTask({
-	id: '13',
-	title: 'another task',
-	project: 'class',
-});
+			return {
+				ISOdate: date.toLocaleDateString('en-CA'),
+				dateString: date.toDateString(),
+			};
+		};
 
-storeTask(myTask1);
-storeTask(myTask2);
-storeTask(myTask3);
+		const dummyTasks = {
+			1: {
+				title: 'Complete project documentation',
+				description: 'Prepare README and update project documentation.',
+				dueDate: getDueDate(7),
+				priority: 'High',
+			},
 
-// myTask3.title = 'changed task';
+			2: {
+				title: 'Buy groceries',
+				description: 'Milk, eggs, bread, vegetables and fruits.',
+				dueDate: getDueDate(2),
+				priority: 'Medium',
+			},
 
-storeTask(myTask3);
+			3: {
+				title: 'Review project requirements',
+				description: 'Check pending features and identify improvements.',
+				dueDate: getDueDate(5),
+				priority: 'Low',
+			},
+		};
 
-const myTask4 = createTask({
-	id: '14',
-	title: 'another new task',
-	project: 'class',
-});
+		localStorage.setItem('Demo Project', JSON.stringify(dummyTasks));
+	}
 
-storeTask(myTask4);
+	const storedProjects = getProjects();
+	displayProjects(storedProjects);
+};
 
-// console.log(deleteTask({ project: 'Default', taskId: '12' }));
-
-// localStorage.clear();
-displayProjects();
+launchApp();
